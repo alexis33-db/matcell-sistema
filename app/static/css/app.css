@@ -1,0 +1,75 @@
+:root {
+  --brand-1: #0f3d3e;
+  --brand-2: #0d9488;
+  --brand-3: #f59e0b;
+  --bg-soft: #f3f7f8;
+}
+
+body.app-skin {
+  font-family: "Poppins", sans-serif;
+  background: radial-gradient(circle at top right, #eaf8f5 0, #f7fafc 45%, #eef4ff 100%);
+}
+
+.main-header {
+  border-bottom: 0;
+  box-shadow: 0 8px 24px rgba(15, 61, 62, 0.08);
+}
+
+.brand-link {
+  background: linear-gradient(140deg, var(--brand-1), var(--brand-2));
+  color: #fff !important;
+}
+
+.content-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #163042;
+}
+
+.card {
+  border-radius: 14px;
+  border: 0;
+  box-shadow: 0 10px 28px rgba(15, 61, 62, 0.07);
+}
+
+.card-header {
+  border-bottom: 1px solid rgba(15, 61, 62, 0.08);
+  background: linear-gradient(180deg, #fff, #f8fbfc);
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+.small-box {
+  border-radius: 14px;
+  box-shadow: 0 14px 26px rgba(0, 0, 0, 0.08);
+}
+
+.small-box.bg-info {
+  background: linear-gradient(135deg, #0ea5e9, #3b82f6) !important;
+}
+
+.small-box.bg-success {
+  background: linear-gradient(135deg, #16a34a, #22c55e) !important;
+}
+
+.small-box.bg-warning {
+  background: linear-gradient(135deg, #d97706, #f59e0b) !important;
+}
+
+.small-box.bg-danger {
+  background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+}
+
+.small-box .icon {
+  top: 10px;
+}
+
+.btn-primary,
+.btn-success,
+.btn-dark,
+.btn-info {
+  border-radius: 10px;
+}

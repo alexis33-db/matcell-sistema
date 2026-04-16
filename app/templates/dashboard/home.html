@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Ejecutivo{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-3 col-6"><div class="small-box bg-info"><div class="inner"><h3>{{ total_clients }}</h3><p>Clientes</p></div><div class="icon"><i class="fas fa-users"></i></div></div></div>
+  <div class="col-lg-3 col-6"><div class="small-box bg-success"><div class="inner"><h3>{{ total_products }}</h3><p>Productos</p></div><div class="icon"><i class="fas fa-box"></i></div></div></div>
+  <div class="col-lg-3 col-6"><div class="small-box bg-warning"><div class="inner"><h3>{{ low_stock }}</h3><p>Stock Bajo</p></div><div class="icon"><i class="fas fa-exclamation-triangle"></i></div></div></div>
+  <div class="col-lg-3 col-6"><div class="small-box bg-danger"><div class="inner"><h3>{{ open_services }}</h3><p>Ordenes Abiertas</p></div><div class="icon"><i class="fas fa-tools"></i></div></div></div>
+</div>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="small-box bg-secondary">
+      <div class="inner"><h3>{{ pending_delivery }}</h3><p>Listos para entrega</p></div>
+      <div class="icon"><i class="fas fa-hand-holding"></i></div>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card card-outline card-info">
+      <div class="card-body">
+        <form method="get" action="{{ url_for('services.list_services') }}" class="form-inline">
+          <label class="mr-2">Buscar equipo por IMEI, codigo o serial:</label>
+          <input type="text" name="q" class="form-control mr-2" placeholder="Ej: 351234..., EQ-000014">
+          <button class="btn btn-info" type="submit">Rastrear equipo</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card card-outline card-primary">
+      <div class="card-header"><h3 class="card-title">Resumen Financiero</h3></div>
+      <div class="card-body">
+        <p><strong>Ventas acumuladas:</strong> ${{ '%.2f'|format(monthly_sales) }}</p>
+        <p><strong>Saldo pendiente:</strong> ${{ '%.2f'|format(pending_balance) }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card card-outline card-secondary">
+      <div class="card-header"><h3 class="card-title">Ultimas Facturas</h3></div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-sm table-striped">
+          <thead><tr><th>Numero</th><th>Cliente</th><th>Total</th><th>Estado</th></tr></thead>
+          <tbody>
+            {% for invoice in latest_invoices %}
+            <tr><td>{{ invoice.number }}</td><td>{{ invoice.client.full_name }}</td><td>${{ '%.2f'|format(invoice.total) }}</td><td><span class="badge badge-info">{{ invoice.status }}</span></td></tr>
+            {% else %}
+            <tr><td colspan="4">Sin facturas registradas.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-outline card-dark">
+  <div class="card-header"><h3 class="card-title">Ultimas Ordenes de Servicio</h3></div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover text-nowrap">
+      <thead><tr><th>ID</th><th>Cliente</th><th>Equipo</th><th>Estado</th><th>Fecha</th></tr></thead>
+      <tbody>
+        {% for service in latest_services %}
+        <tr>
+          <td>#{{ service.id }}</td>
+          <td>{{ service.client.full_name }}</td>
+          <td>{{ service.device_type }} - {{ service.brand_model }}</td>
+          <td><span class="badge badge-secondary">{{ service.status }}</span></td>
+          <td>{{ service.created_at.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">Sin ordenes registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

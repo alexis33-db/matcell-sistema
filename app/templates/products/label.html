@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Etiqueta {{ product.part_code or product.sku }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .label-box { border: 2px solid #111; width: 420px; padding: 12px; }
+    .name { font-size: 20px; font-weight: 700; margin: 6px 0; }
+    .line { margin: 4px 0; }
+    .code { font-size: 22px; letter-spacing: 1px; font-weight: 700; }
+    .print-btn { margin-top: 12px; }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="label-box">
+    <div class="line"><strong>Repuesto</strong></div>
+    <div class="name">{{ product.name }}</div>
+    <div class="line"><strong>Codigo:</strong> <span class="code">{{ product.part_code or product.sku }}</span></div>
+    <div class="line"><strong>SKU:</strong> {{ product.sku }}</div>
+    <div class="line"><strong>Ubicacion:</strong> {{ product.storage_location or '-' }}</div>
+    <div class="line"><strong>Precio:</strong> ${{ '%.2f'|format(product.price) }}</div>
+  </div>
+  <button class="print-btn" onclick="window.print()">Imprimir etiqueta</button>
+</body>
+</html>

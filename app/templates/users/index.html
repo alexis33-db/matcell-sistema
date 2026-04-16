@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Usuarios{% endblock %}
+{% block page_title %}Gestion de Usuarios{% endblock %}
+
+{% block content %}
+<div class="card card-outline card-success">
+  <div class="card-header"><h3 class="card-title">Enviar mensaje por WhatsApp al cliente</h3></div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('users.whatsapp_client') }}">
+      <div class="row">
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Cliente</label>
+            <select name="client_id" class="form-control" required>
+              {% for client in clients %}
+              <option value="{{ client.id }}">{{ client.full_name }} - {{ client.phone }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Mensaje</label>
+            <input type="text" name="message" class="form-control" placeholder="Hola, tu equipo ya esta listo para entrega.">
+          </div>
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+          <button class="btn btn-success btn-block" type="submit">Enviar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card card-outline card-primary">
+  <div class="card-header"><a href="{{ url_for('users.create_user') }}" class="btn btn-primary btn-sm">Nuevo Usuario</a></div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover">
+      <thead><tr><th>Nombre</th><th>Email</th><th>Rol</th><th>Estado</th><th>Acciones</th></tr></thead>
+      <tbody>
+      {% for user in users %}
+      <tr>
+        <td>{{ user.full_name }}</td>
+        <td>{{ user.email }}</td>
+        <td><span class="badge badge-secondary">{{ user.role }}</span></td>
+        <td>{{ 'Activo' if user.is_active else 'Inactivo' }}</td>
+        <td><a href="{{ url_for('users.edit_user', user_id=user.id) }}" class="btn btn-warning btn-sm">Editar</a></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

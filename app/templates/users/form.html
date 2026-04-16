@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Editar Usuario' if user else 'Nuevo Usuario' }}{% endblock %}
+{% block page_title %}{{ 'Editar Usuario' if user else 'Nuevo Usuario' }}{% endblock %}
+
+{% block content %}
+<div class="card card-outline card-primary">
+  <div class="card-body">
+    <form method="post">
+      <div class="row">
+        <div class="col-md-4"><div class="form-group"><label>Nombre completo</label><input name="full_name" class="form-control" value="{{ user.full_name if user else '' }}" required></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Email</label><input type="email" name="email" class="form-control" value="{{ user.email if user else '' }}" required></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Rol</label><select name="role" class="form-control"><option value="admin" {% if user and user.role=='admin' %}selected{% endif %}>admin</option><option value="cajero" {% if user and user.role=='cajero' %}selected{% endif %}>cajero</option><option value="tecnico" {% if user and user.role=='tecnico' %}selected{% endif %}>tecnico</option></select></div></div>
+      </div>
+      <div class="row">
+        <div class="col-md-4"><div class="form-group"><label>{{ 'Nueva contraseña (opcional)' if user else 'Contraseña' }}</label><input type="password" name="password" class="form-control" {% if not user %}required{% endif %}></div></div>
+        {% if user %}
+        <div class="col-md-4"><div class="form-group"><label>Estado</label><div class="form-check"><input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if user.is_active %}checked{% endif %}><label class="form-check-label" for="is_active">Usuario activo</label></div></div></div>
+        {% endif %}
+      </div>
+      <button class="btn btn-primary" type="submit">Guardar</button>
+      <a href="{{ url_for('users.list_users') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

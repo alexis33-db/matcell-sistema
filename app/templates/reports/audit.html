@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Auditoria{% endblock %}
+{% block page_title %}Bitacora de Auditoria{% endblock %}
+
+{% block content %}
+<div class="card card-outline card-dark">
+  <div class="card-body table-responsive p-0">
+    <table class="table table-sm table-hover">
+      <thead><tr><th>Fecha</th><th>Usuario</th><th>Accion</th><th>Entidad</th><th>Detalle</th><th>IP</th></tr></thead>
+      <tbody>
+      {% for log in logs %}
+      <tr>
+        <td>{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+        <td>{{ log.user.full_name }}</td>
+        <td>{{ log.action }}</td>
+        <td>{{ log.entity }}</td>
+        <td>{{ log.details }}</td>
+        <td>{{ log.ip_address or '-' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Sin eventos de auditoria.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

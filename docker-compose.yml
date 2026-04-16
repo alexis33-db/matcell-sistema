@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    container_name: st_billing_app
+    env_file:
+      - .env
+    ports:
+      - "5001:5000"
+    depends_on:
+      - db
+    volumes:
+      - ./:/app
+
+  db:
+    image: postgres:16
+    container_name: st_billing_db
+    environment:
+      POSTGRES_USER: st_user
+      POSTGRES_PASSWORD: st_password
+      POSTGRES_DB: st_billing
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:

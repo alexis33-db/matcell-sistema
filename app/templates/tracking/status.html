@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estado de tu equipo</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+</head>
+<body class="bg-light">
+  <div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3>Estado de tu equipo</h3>
+      <a href="{{ url_for('tracking.tracking_search') }}" class="btn btn-outline-secondary btn-sm">Nueva consulta</a>
+    </div>
+
+    <div class="card card-outline card-primary">
+      <div class="card-body row">
+        <div class="col-md-4"><strong>Codigo:</strong> {{ service.device_code }}</div>
+        <div class="col-md-4"><strong>IMEI:</strong> {{ service.imei or '-' }}</div>
+        <div class="col-md-4"><strong>Estado:</strong> <span id="status-badge" class="badge badge-info">{{ service.status }}</span></div>
+        <div class="col-md-6 mt-2"><strong>Ubicacion actual:</strong> <span id="location-value">{{ service.current_location or '-' }}</span></div>
+        <div class="col-md-6 mt-2"><strong>Equipo:</strong> {{ service.device_type }} {{ service.brand_model }}</div>
+      </div>
+    </div>
+
+    <div class="card card-outline card-secondary mt-3">
+      <div class="card-header"><h3 class="card-title">Notificaciones</h3></div>
+      <div class="card-body">
+        <ul id="notification-list" class="list-group">
+          {% for n in notifications %}
+          <li class="list-group-item">
+            <strong>{{ n.title }}</strong><br>
+            {{ n.message }}<br>
+            <small class="text-muted">{{ n.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small>
+          </li>
+          {% else %}
+          <li class="list-group-item">Aun no hay notificaciones.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stream = new EventSource("{{ url_for('tracking.tracking_stream', service_id=service.id) }}?token={{ token }}");
+    stream.onmessage = function(event) {
+      const data = JSON.parse(event.data);
+      const list = document.getElementById("notification-list");
+      const item = document.createElement("li");
+      item.className = "list-group-item";
+      item.innerHTML = "<strong>" + data.title + "</strong><br>" + data.message + "<br><small class='text-muted'>" + data.created_at + "</small>";
+      list.prepend(item);
+      document.getElementById("status-badge").innerText = data.status;
+      document.getElementById("location-value").innerText = data.location || "-";
+    };
+  </script>
+</body>
+</html>

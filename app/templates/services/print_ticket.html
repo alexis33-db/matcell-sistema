@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Ficha de Servicio {{ service.device_code or service.id }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 18px; }
+    h2 { margin-bottom: 8px; }
+    .row { display: flex; gap: 18px; margin-bottom: 8px; }
+    .cell { flex: 1; }
+    .label { font-size: 12px; color: #444; }
+    .value { font-size: 14px; font-weight: 600; }
+    .box { border: 1px solid #222; padding: 10px; margin-top: 12px; }
+    .print-btn { margin-top: 14px; }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <h2>Ficha de recepcion - Servicio tecnico</h2>
+  <div class="row">
+    <div class="cell"><div class="label">Orden</div><div class="value">#{{ service.id }}</div></div>
+    <div class="cell"><div class="label">Codigo equipo</div><div class="value">{{ service.device_code or '-' }}</div></div>
+    <div class="cell"><div class="label">Fecha</div><div class="value">{{ service.created_at.strftime('%Y-%m-%d %H:%M') }}</div></div>
+  </div>
+  <div class="row">
+    <div class="cell"><div class="label">Codigo seguimiento</div><div class="value">{{ service.tracking_code or '-' }}</div></div>
+  </div>
+  <div class="row">
+    <div class="cell"><div class="label">Cliente</div><div class="value">{{ service.client.full_name }}</div></div>
+    <div class="cell"><div class="label">Equipo</div><div class="value">{{ service.device_type }} {{ service.brand_model }}</div></div>
+  </div>
+  <div class="row">
+    <div class="cell"><div class="label">IMEI</div><div class="value">{{ service.imei or '-' }}</div></div>
+    <div class="cell"><div class="label">Serial</div><div class="value">{{ service.serial_number or '-' }}</div></div>
+  </div>
+  <div class="row">
+    <div class="cell"><div class="label">Ubicacion de ingreso</div><div class="value">{{ service.intake_location or '-' }}</div></div>
+    <div class="cell"><div class="label">Ubicacion actual</div><div class="value">{{ service.current_location or '-' }}</div></div>
+  </div>
+  <div class="box">
+    <div class="label">Falla reportada</div>
+    <div class="value">{{ service.failure_reported }}</div>
+  </div>
+  <div class="box">
+    <div class="label">Accesorios recibidos</div>
+    <div class="value">{{ service.accessory_notes or '-' }}</div>
+  </div>
+  <button class="print-btn" onclick="window.print()">Imprimir</button>
+</body>
+</html>

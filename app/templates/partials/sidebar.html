@@ -1,0 +1,31 @@
+<aside class="main-sidebar sidebar-dark-primary elevation-4">
+  <a href="{{ url_for('dashboard.home') }}" class="brand-link">
+    <span class="brand-text font-weight-light">Matcell</span>
+  </a>
+
+  <div class="sidebar">
+    <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+      <div class="info">
+        <a href="#" class="d-block">{{ current_user.full_name }}</a>
+        <small class="text-muted">{{ current_user.role }}</small>
+      </div>
+    </div>
+
+    <nav class="mt-2">
+      <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+        <li class="nav-item"><a href="{{ url_for('dashboard.home') }}" class="nav-link"><i class="nav-icon fas fa-chart-line"></i><p>Dashboard</p></a></li>
+        <li class="nav-item"><a href="{{ url_for('clients.list_clients') }}" class="nav-link"><i class="nav-icon fas fa-users"></i><p>Clientes</p></a></li>
+        <li class="nav-item"><a href="{{ url_for('products.list_products') }}" class="nav-link"><i class="nav-icon fas fa-boxes"></i><p>Inventario</p></a></li>
+        <li class="nav-item"><a href="{{ url_for('services.list_services') }}" class="nav-link"><i class="nav-icon fas fa-tools"></i><p>Servicio Tecnico</p></a></li>
+        <li class="nav-item"><a href="{{ url_for('invoices.list_invoices') }}" class="nav-link"><i class="nav-icon fas fa-file-invoice-dollar"></i><p>Facturacion</p></a></li>
+        <li class="nav-item"><a href="{{ url_for('payments.list_payments') }}" class="nav-link"><i class="nav-icon fas fa-cash-register"></i><p>Cobros</p></a></li>
+        <li class="nav-item"><a href="{{ url_for('cash.index_cash') }}" class="nav-link"><i class="nav-icon fas fa-cash-register"></i><p>Caja</p></a></li>
+        <li class="nav-item"><a href="{{ url_for('reports.index_reports') }}" class="nav-link"><i class="nav-icon fas fa-chart-pie"></i><p>Reportes</p></a></li>
+        <li class="nav-item"><a href="{{ url_for('tracking.tracking_search') }}" class="nav-link" target="_blank"><i class="nav-icon fas fa-bell"></i><p>Seguimiento cliente</p></a></li>
+        {% if current_user.role == 'admin' %}
+        <li class="nav-item"><a href="{{ url_for('users.list_users') }}" class="nav-link"><i class="nav-icon fas fa-user-shield"></i><p>Usuarios</p></a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+</aside>

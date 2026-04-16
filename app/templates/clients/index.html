@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="card card-outline card-primary">
+  <div class="card-header">
+    <a href="{{ url_for('clients.create_client') }}" class="btn btn-primary btn-sm">Nuevo Cliente</a>
+  </div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover">
+      <thead><tr><th>Nombre</th><th>Documento</th><th>Telefono</th><th>Email</th><th>Acciones</th></tr></thead>
+      <tbody>
+      {% for client in clients %}
+      <tr>
+        <td>{{ client.full_name }}</td>
+        <td>{{ client.document_number }}</td>
+        <td>{{ client.phone }}</td>
+        <td>{{ client.email or '-' }}</td>
+        <td><a href="{{ url_for('clients.edit_client', client_id=client.id) }}" class="btn btn-warning btn-sm">Editar</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Sin clientes registrados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

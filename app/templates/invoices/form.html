@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Nueva Factura{% endblock %}
+{% block page_title %}Crear Factura{% endblock %}
+
+{% block content %}
+<form method="post" id="invoice-form">
+  <div class="card card-outline card-primary">
+    <div class="card-header"><strong>{{ invoice_number }}</strong></div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-4"><div class="form-group"><label>Cliente</label><select name="client_id" class="form-control" required>{% for client in clients %}<option value="{{ client.id }}">{{ client.full_name }} - {{ client.document_number }}</option>{% endfor %}</select></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Orden de Servicio (opcional)</label><select name="service_order_id" class="form-control"><option value="">Sin orden asociada</option>{% for service in services %}<option value="{{ service.id }}">#{{ service.id }} - {{ service.client.full_name }} - {{ service.device_type }}</option>{% endfor %}</select></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Fecha vencimiento</label><input type="date" name="due_date" class="form-control"></div></div>
+      </div>
+
+      <hr>
+      <div class="d-flex justify-content-between mb-2">
+        <h5>Items de Factura</h5>
+        <button type="button" class="btn btn-sm btn-success" id="add-item">Agregar Item</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-bordered" id="invoice-items-table">
+          <thead>
+            <tr><th style="width: 28%">Producto</th><th>Descripcion</th><th style="width: 20%">Costo final</th><th style="width: 8%"></th></tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot>
+            <tr><th colspan="2" class="text-right">Subtotal</th><th><span id="subtotal">0.00</span></th><th></th></tr>
+            <tr><th colspan="2" class="text-right">IVA 19%</th><th><span id="tax">0.00</span></th><th></th></tr>
+            <tr><th colspan="2" class="text-right">Total</th><th><span id="total">0.00</span></th><th></th></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="form-group"><label>Notas</label><textarea name="notes" class="form-control"></textarea></div>
+    </div>
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary">Guardar Factura</button>
+      <a href="{{ url_for('invoices.list_invoices') }}" class="btn btn-secondary">Cancelar</a>
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const products = [
+  {% for p in products %}
+    {id: {{ p.id }}, name: "{{ p.name|replace('"', '\\"') }}", price: {{ p.price }}, stock: {{ p.stock }}},
+  {% endfor %}
+];
+</script>
+<script src="{{ url_for('static', filename='js/invoice.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Facturas{% endblock %}
+{% block page_title %}Facturacion{% endblock %}
+
+{% block content %}
+<div class="card card-outline card-primary">
+  <div class="card-header"><a href="{{ url_for('invoices.create_invoice') }}" class="btn btn-primary btn-sm">Nueva Factura</a></div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-hover">
+      <thead><tr><th>Numero</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Saldo</th><th>Estado</th><th>Accion</th></tr></thead>
+      <tbody>
+      {% for invoice in invoices %}
+      <tr>
+        <td>{{ invoice.number }}</td>
+        <td>{{ invoice.client.full_name }}</td>
+        <td>{{ invoice.issue_date.strftime('%Y-%m-%d') }}</td>
+        <td>${{ '%.2f'|format(invoice.total) }}</td>
+        <td>${{ '%.2f'|format(invoice.balance) }}</td>
+        <td><span class="badge badge-info">{{ invoice.status }}</span></td>
+        <td><a href="{{ url_for('invoices.view_invoice', invoice_id=invoice.id) }}" class="btn btn-outline-primary btn-sm">Ver</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">Sin facturas registradas.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

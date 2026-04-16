@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Editar Orden' if service else 'Nueva Orden' }}{% endblock %}
+{% block page_title %}{{ 'Editar Orden de Servicio' if service else 'Nueva Orden de Servicio' }}{% endblock %}
+
+{% block content %}
+<div class="card card-outline card-dark">
+  <div class="card-body">
+    <form method="post">
+      <div class="row">
+        <div class="col-md-4"><div class="form-group"><label>Cliente</label><select name="client_id" class="form-control">{% for client in clients %}<option value="{{ client.id }}" {% if service and service.client_id == client.id %}selected{% endif %}>{{ client.full_name }}</option>{% endfor %}</select></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Tipo de equipo</label><input name="device_type" class="form-control" value="{{ service.device_type if service else '' }}" required></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Marca / Modelo</label><input name="brand_model" class="form-control" value="{{ service.brand_model if service else '' }}" required></div></div>
+      </div>
+      <div class="row">
+        <div class="col-md-4"><div class="form-group"><label>Codigo de seguimiento cliente</label><input name="tracking_code" class="form-control" value="{{ service.tracking_code if service else '' }}" readonly></div></div>
+      </div>
+      <div class="row">
+        <div class="col-md-3"><div class="form-group"><label>IMEI</label><input name="imei" class="form-control" value="{{ service.imei if service else '' }}" maxlength="20"></div></div>
+        <div class="col-md-3"><div class="form-group"><label>Codigo interno</label><input name="device_code" class="form-control" value="{{ service.device_code if service else '' }}" placeholder="EQ-000001"></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Serial</label><input name="serial_number" class="form-control" value="{{ service.serial_number if service else '' }}"></div></div>
+        <div class="col-md-2"><div class="form-group"><label>Estado</label>
+          <select name="status" class="form-control">
+            {% for st in ['Recibido','Diagnostico','En reparacion','Listo para entrega','No tuvo arreglo','Entregado'] %}
+            <option value="{{ st }}" {% if service and service.status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div></div>
+      </div>
+      <div class="row">
+        <div class="col-md-4"><div class="form-group"><label>Ubicacion de recepcion</label><input name="intake_location" class="form-control" value="{{ service.intake_location if service else 'Mostrador' }}"></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Ubicacion actual del equipo</label><input name="current_location" class="form-control" value="{{ service.current_location if service else 'Recepcion tecnica' }}"></div></div>
+        <div class="col-md-4"><div class="form-group"><label>Fecha estimada de entrega</label><input name="estimated_delivery" type="date" class="form-control" value="{{ service.estimated_delivery.strftime('%Y-%m-%d') if service and service.estimated_delivery else '' }}"></div></div>
+      </div>
+      <div class="form-group"><label>Accesorios recibidos</label><input name="accessory_notes" class="form-control" value="{{ service.accessory_notes if service else '' }}" placeholder="Cable, cargador, forro, SIM"></div>
+      <div class="form-group"><label>Falla reportada</label><input name="failure_reported" class="form-control" value="{{ service.failure_reported if service else '' }}" required></div>
+      <div class="form-group"><label>Diagnostico</label><input name="diagnosis" class="form-control" value="{{ service.diagnosis if service else '' }}"></div>
+      <div class="row">
+        <div class="col-md-4"><div class="form-group"><label>Costo final del servicio</label><input name="total_cost" type="number" step="0.01" class="form-control" value="{{ service.labor_cost if service else 0 }}"></div></div>
+      </div>
+      {% if service %}
+      <div class="form-group"><label>Nota de trazabilidad (si cambias estado o ubicacion)</label><input name="trace_note" class="form-control" placeholder="Equipo pasa a mesa de micro soldadura"></div>
+      {% endif %}
+      <div class="form-group">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="send_whatsapp" name="send_whatsapp" value="1">
+          <label class="form-check-label" for="send_whatsapp">Enviar WhatsApp automatico al cliente con el estado actual</label>
+        </div>
+      </div>
+      <div class="form-group"><label>Notas</label><textarea name="notes" class="form-control">{{ service.notes if service else '' }}</textarea></div>
+      <button class="btn btn-dark" type="submit">Guardar</button>
+      {% if service %}
+      <a href="{{ url_for('services.print_service_ticket', service_id=service.id) }}" class="btn btn-outline-dark">Imprimir ficha</a>
+      <a href="{{ url_for('services.send_whatsapp_status', service_id=service.id) }}" class="btn btn-success">WhatsApp estado</a>
+      {% endif %}
+      <a href="{{ url_for('services.list_services') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+  </div>
+</div>
+
+{% if service %}
+<div class="card card-outline card-secondary mt-3">
+  <div class="card-header"><h3 class="card-title">Trazabilidad del equipo</h3></div>
+  <div class="card-body table-responsive p-0">
+    <table class="table table-sm table-striped">
+      <thead><tr><th>Fecha</th><th>Estado</th><th>Ubicacion</th><th>Nota</th><th>Usuario</th></tr></thead>
+      <tbody>
+      {% for trace in traces %}
+      <tr>
+        <td>{{ trace.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        <td>{{ trace.status }}</td>
+        <td>{{ trace.location }}</td>
+        <td>{{ trace.notes or '-' }}</td>
+        <td>{{ trace.user.full_name }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">Sin eventos de trazabilidad.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

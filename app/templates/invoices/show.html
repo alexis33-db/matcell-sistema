@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Detalle de Factura{% endblock %}
+{% block page_title %}Factura {{ invoice.number }}{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <div class="mb-2">
+      <a class="btn btn-outline-danger btn-sm" href="{{ url_for('reports.invoice_pdf', invoice_id=invoice.id) }}">Descargar PDF</a>
+      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('invoices.print_invoice', invoice_id=invoice.id) }}">Imprimir</a>
+    </div>
+    <div class="card card-outline card-primary">
+      <div class="card-header"><h3 class="card-title">Detalle</h3></div>
+      <div class="card-body table-responsive p-0">
+        <table class="table table-bordered">
+          <thead><tr><th>Descripcion</th><th>Costo final</th></tr></thead>
+          <tbody>
+          {% for item in invoice.items %}
+          <tr>
+            <td>{{ item.description }}</td>
+            <td>${{ '%.2f'|format(item.line_total) }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card card-outline card-success">
+      <div class="card-header"><h3 class="card-title">Resumen de Pago</h3></div>
+      <div class="card-body">
+        <p><strong>Cliente:</strong> {{ invoice.client.full_name }}</p>
+        <p><strong>Subtotal:</strong> ${{ '%.2f'|format(invoice.subtotal) }}</p>
+        <p><strong>IVA:</strong> ${{ '%.2f'|format(invoice.tax) }}</p>
+        <p><strong>Total:</strong> ${{ '%.2f'|format(invoice.total) }}</p>
+        <p><strong>Pagado:</strong> ${{ '%.2f'|format(invoice.amount_paid) }}</p>
+        <p><strong>Saldo:</strong> ${{ '%.2f'|format(invoice.balance) }}</p>
+        <p><span class="badge badge-info">{{ invoice.status }}</span></p>
+      </div>
+    </div>
+
+    {% if invoice.balance > 0 %}
+    <div class="card card-outline card-warning">
+      <div class="card-header"><h3 class="card-title">Registrar Cobro</h3></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('payments.register_payment') }}">
+          <input type="hidden" name="invoice_id" value="{{ invoice.id }}">
+          <div class="form-group"><label>Monto</label><input type="number" step="0.01" name="amount" max="{{ invoice.balance }}" class="form-control" required></div>
+          <div class="form-group"><label>Metodo</label><select name="method" class="form-control"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta</option></select></div>
+          <div class="form-group"><label>Referencia</label><input name="reference" class="form-control"></div>
+          <button class="btn btn-success btn-block" type="submit">Registrar Pago</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

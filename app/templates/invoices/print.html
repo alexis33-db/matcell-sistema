@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Factura {{ invoice.number }}</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; color: #222; }
+    h2 { margin-bottom: 2px; }
+    .meta { margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #888; padding: 6px; font-size: 13px; }
+    th { background: #efefef; }
+    .totals { width: 320px; margin-left: auto; margin-top: 12px; }
+    .totals td { border: none; }
+    .text-right { text-align: right; }
+    .print-btn { margin-top: 12px; }
+    @media print { .print-btn { display: none; } }
+  </style>
+</head>
+<body>
+  <h2>Matcell</h2>
+  <div class="meta">
+    <div><strong>Factura:</strong> {{ invoice.number }}</div>
+    <div><strong>Fecha:</strong> {{ invoice.issue_date.strftime('%Y-%m-%d') }}</div>
+    <div><strong>Cliente:</strong> {{ invoice.client.full_name }}</div>
+    <div><strong>Documento:</strong> {{ invoice.client.document_number }}</div>
+  </div>
+
+  <table>
+    <thead><tr><th>Descripcion</th><th>Total</th></tr></thead>
+    <tbody>
+      {% for item in invoice.items %}
+      <tr>
+        <td>{{ item.description }}</td>
+        <td class="text-right">${{ '%.2f'|format(item.line_total) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="totals">
+    <tr><td>Subtotal:</td><td class="text-right">${{ '%.2f'|format(invoice.subtotal) }}</td></tr>
+    <tr><td>IVA:</td><td class="text-right">${{ '%.2f'|format(invoice.tax) }}</td></tr>
+    <tr><td><strong>Total:</strong></td><td class="text-right"><strong>${{ '%.2f'|format(invoice.total) }}</strong></td></tr>
+    <tr><td>Pagado:</td><td class="text-right">${{ '%.2f'|format(invoice.amount_paid) }}</td></tr>
+    <tr><td>Saldo:</td><td class="text-right">${{ '%.2f'|format(invoice.balance) }}</td></tr>
+  </table>
+
+  <button class="print-btn" onclick="window.print()">Imprimir factura</button>
+</body>
+</html>
